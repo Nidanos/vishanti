@@ -33,7 +33,7 @@ export default function CoursePlayer({ courseId }: { courseId: string }) {
     return () => { active = false; };
   }, [courseId]);
 
-  const back = <Link href="/courses" className="inline-flex items-center gap-2 text-sm text-indigo-200 hover:text-white"><ArrowLeft size={16} /> All courses</Link>;
+  const back = <Link href="/courses/video" className="inline-flex items-center gap-2 text-sm text-indigo-200 hover:text-white"><ArrowLeft size={16} /> Your video courses</Link>;
   if (error) return <div className="space-y-4 text-white">{back}<p role="alert" className="text-rose-200">{error}</p></div>;
   if (!course) return <p role="status" className="text-sm text-indigo-300">Loading course…</p>;
   const lesson = course.modules[current];

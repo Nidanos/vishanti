@@ -145,6 +145,7 @@ test("courses ask for an AI key first, and the tutor stays closed to learners", 
   await page.goto("/dashboard");
   const menu = page.getByRole("navigation", { name: "Main navigation" });
   await menu.getByRole("link", { name: "Courses" }).click();
+  await page.getByRole("link", { name: "Build from a video" }).click();
   await expect(page.getByRole("link", { name: "Add your AI key" })).toBeVisible();
   // Closed inside the path too (ADR-0030), where learners type things out instead of pasting them.
   await page.goto("/learn?skill=Loops");
@@ -185,7 +186,7 @@ test("account: profile, privacy choices and data download", async () => {
 
 test("phone width: the sidebar folds into a menu, nothing scrolls sideways", async () => {
   await page.setViewportSize({ width: 375, height: 812 });
-  for (const path of ["/dashboard", "/learn?skill=Loops", "/courses", "/progress", "/account", "/session"]) {
+  for (const path of ["/dashboard", "/learn?skill=Loops", "/courses", "/courses/video", "/progress", "/account", "/session"]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     expect(await noHorizontalScroll(), path).toBe(true);

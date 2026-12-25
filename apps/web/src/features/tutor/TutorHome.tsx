@@ -43,7 +43,7 @@ export default function TutorHome({ initialGoal }: { initialGoal: string }) {
   return (
     <div className="min-w-0 space-y-6 pb-6 text-white">
       <header>
-        <Link href="/learn" className="text-sm text-indigo-200 hover:text-white">← Learning path</Link>
+        <Link href="/courses" className="text-sm text-indigo-200 hover:text-white">← All courses</Link>
         <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Learn any topic</h1>
         <p className="mt-2 text-indigo-200">Your tutor, for anything outside your course. It runs on your own AI. It doesn&apos;t change your skill scores, and it can be wrong: check important things yourself.</p>
       </header>

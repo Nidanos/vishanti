@@ -1,6 +1,6 @@
 # ADR-0029: Any topic, any language, the same teaching each time
 
-- **Status:** Accepted, built 25 Dec 2026. The tutor has run with a real Groq key; video courses haven't yet
+- **Status:** Accepted, built 25 Dec 2026. The tutor has run with a real Groq key, and video courses from a link with a real Gemini key; courses from a pasted transcript haven't yet
 - **Date:** 25 Dec 2026
 - **Decided by:** Ashwani Kumar Puri (any topic, any language, similar answers to the same topic; Groq for the trial)
 - **Links:** ADR-0025 (the learner's own AI key), ADR-0027 (video courses), ADR-0028 (the tutor)

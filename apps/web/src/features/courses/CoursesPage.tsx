@@ -1,65 +1,54 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import type { GuidedCourseSummary } from "@ai-tutor/types";
-import { errorMessage } from "@/lib/api/client";
-import { getCourses, removeCourse } from "./api";
-import CourseCard from "./CourseCard";
-import VideoCourseForm from "./VideoCourseForm";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Play } from "lucide-react";
+import type { CourseSlug } from "@ai-tutor/types";
+import { useSwitchCourse } from "@/features/account/useSwitchCourse";
+import { useAuth } from "@/features/auth/AuthProvider";
+import BeyondThePath from "@/features/tutor/BeyondThePath";
+import { COURSES } from "@/lib/courses";
+import ChoiceCard, { CARD_ACTION } from "./ChoiceCard";
 
-const POLL_MS = 5_000;
-
+/** Where a learner chooses what to learn. Every course in lib/courses.ts gets a card; Learn then opens the chosen one. */
 export default function CoursesPage() {
-  const [courses, setCourses] = useState<GuidedCourseSummary[] | null>(null);
-  const [error, setError] = useState("");
-  const drafting = courses?.some((c) => c.status === "drafting") ?? false;
+  const { user } = useAuth();
+  const router = useRouter();
+  const { change, busy, error } = useSwitchCourse();
 
-  const load = useCallback(async () => {
-    try {
-      setCourses((await getCourses()).courses);
-      setError("");
-    } catch (cause) {
-      setError(errorMessage(cause, "Couldn't load your courses. Please try again."));
-    }
-  }, []);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => { void load(); }, 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
-
-  // A course being drafted is ready in minutes: keep looking until it is.
-  useEffect(() => {
-    if (!drafting) return;
-    const timer = window.setInterval(() => { void load(); }, POLL_MS);
-    return () => window.clearInterval(timer);
-  }, [drafting, load]);
-
-  async function remove(course: GuidedCourseSummary) {
-    if (!window.confirm(`Delete “${course.title}” and your progress in it?`)) return;
-    try {
-      await removeCourse(course.id);
-      await load();
-    } catch (cause) {
-      setError(errorMessage(cause, "Couldn't delete the course. Please try again."));
-    }
+  async function open(course: CourseSlug) {
+    if (await change(course)) router.push("/learn");
   }
 
   return (
     <div className="min-w-0 space-y-6 pb-6 text-white">
       <header>
         <h1 className="text-3xl font-bold sm:text-4xl">Courses</h1>
-        <p className="mt-2 text-indigo-200">Learn from a video in short modules, each with a quiz. They don&apos;t change your skill scores: those come only from code you write in Learn.</p>
+        <p className="mt-2 text-indigo-200">Choose what you want to learn. You can switch at any time, and your progress in each course is kept.</p>
       </header>
-      <VideoCourseForm onRequested={() => void load()} />
-      {error && <p role="alert" className="text-sm text-rose-200">{error} <button type="button" onClick={() => void load()} className="underline">Try again</button></p>}
-      {!courses && !error && <p role="status" className="text-sm text-indigo-300">Loading courses…</p>}
-      {courses && courses.length > 0 && (
-        <section>
-          <h2 className="mb-3 text-lg font-semibold">Your courses</h2>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{courses.map((c) => <CourseCard key={c.id} course={c} onRemove={(x) => void remove(x)} />)}</div>
-        </section>
-      )}
+      {error && <p role="alert" className="text-sm text-rose-200">{error}</p>}
+      <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {COURSES.map(({ slug, title, shortTitle, description, level, topics }) => {
+          const current = slug === user?.placementCourse;
+          const placed = user?.placedCourses.includes(slug);
+          const skills = topics.reduce((sum, topic) => sum + topic.subtopics.length, 0);
+          return (
+            <ChoiceCard key={slug} badge={shortTitle} title={title} description={description} current={current}
+              facts={[level, `${topics.length} topics`, `${skills} skills`].filter(Boolean).join(" · ")}
+              note={current ? "Picks up where you left off" : placed ? "Makes this your current course" : "Starts with a short placement test"}>
+              {current ? <Link href="/learn" className={CARD_ACTION}>Continue {shortTitle}</Link>
+                : placed ? <button type="button" disabled={busy} onClick={() => void open(slug)} className={CARD_ACTION}>Switch to {shortTitle}</button>
+                : <Link href={`/diagnostic?course=${slug}`} className={CARD_ACTION}>Start {shortTitle}</Link>}
+            </ChoiceCard>
+          );
+        })}
+        <ChoiceCard badge={<Play size={22} />} title="Build your own course" facts="Any topic · any language"
+          description="Give a YouTube video, and your own AI turns it into short modules with a quiz after each. The ones you've made are in here too."
+          note="Uses your own AI key">
+          <Link href="/courses/video" className={CARD_ACTION}>Build from a video</Link>
+        </ChoiceCard>
+      </ul>
+      <BeyondThePath />
     </div>
   );
 }

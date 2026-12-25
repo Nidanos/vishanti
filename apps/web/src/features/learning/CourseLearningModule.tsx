@@ -1,7 +1,6 @@
 import { useRouter } from "next/navigation";
 import type { CourseSlug } from "@ai-tutor/types";
 import { getCourse } from "@/lib/courses";
-import BeyondThePath from "@/features/tutor/BeyondThePath";
 import { useCourseLearning } from "./hooks/useCourseLearning";
 import { useCourseProgress } from "./hooks/useCourseProgress";
 import SkillMapMainView from "./skill-map/SkillMapMainView";
@@ -41,7 +40,6 @@ export default function CourseLearningModule({ courseSlug, initialSubtopic, onBa
           onStartLearning={(name) => name && openSkill(name)}
         />
       )}
-      {learning.screen === 1 && <BeyondThePath />}
       {learning.screen > 1 && !(learning.tab === "practice" && learning.activeExercise) && (
         <>
           <LearningHeader

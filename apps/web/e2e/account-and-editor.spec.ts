@@ -88,6 +88,25 @@ test("switches between C++ and DSA on the Account page, without a retake", async
   await onCourse("Data Structures and Algorithms");
 });
 
+test("Courses has a card for each course: continue, switch, or start with its placement test", async ({ page, baseURL }) => {
+  await placedLearner(page, baseURL!, ["cpp-basics"]);
+  await page.goto("/courses");
+  const card = (title: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: title, exact: true }) });
+  await expect(card("C++ Basics")).toContainText("Current course");
+  await expect(card("C++ Basics").getByRole("link", { name: "Continue C++" })).toHaveAttribute("href", "/learn");
+  await expect(card("Build your own course").getByRole("link", { name: "Build from a video" })).toHaveAttribute("href", "/courses/video");
+  await card("Data Structures and Algorithms").getByRole("link", { name: "Start DSA" }).click();
+  await expect(page.getByRole("radio", { name: /Data Structures and Algorithms/ })).toBeChecked();
+
+  await placedLearner(page, baseURL!, ["cpp-basics", "dsa"]); // a second learner, now signed in instead
+  await page.goto("/courses");
+  await expect(card("Data Structures and Algorithms")).toContainText("Current course");
+  await card("C++ Basics").getByRole("button", { name: "Switch to C++" }).click();
+  await page.waitForURL("**/learn");
+  await page.goto("/courses");
+  await expect(card("C++ Basics")).toContainText("Current course");
+});
+
 test("code practice: the editor is our own, a draft and the hints survive a reload, and a text box stands in", async ({ page, baseURL }) => {
   const elsewhere: string[] = [];
   page.on("request", (request) => { if (/^https?:/.test(request.url()) && !request.url().startsWith(baseURL!)) elsewhere.push(request.url()); });

@@ -10,7 +10,7 @@
 2. **It teaches the course, not its own version.** The outline is written from the course's reviewed lesson, may use only skills taught before, and is shared by every learner at that level in that language.
 3. **It teaches and never does the work.** It isn't told which exercise is open. The prompt forbids writing, finishing, correcting or translating a learner's code. The server also rejects any reply with a whole program or more than 8 lines of code, whatever the model was talked into.
 4. **It still never touches mastery** (ADR-0004), like reading the lesson again.
-5. **No separate Tutor in the menu.** The Learn page has the reminder when ideas are due for review, and a link for topics outside the courses.
+5. **No separate Tutor in the menu.** The Courses page has the reminder when ideas are due for review, and a link for topics outside the courses. (On the Learn page until 25 Dec: Learn now holds only the current course, and Courses is where a learner chooses what to learn.)
 6. **Copying and pasting are off while learning** (`HandsOn.tsx`), so learners type code and answers. Moving one's own text inside an editor works. Marked places still accept a paste: search, the account page, video links and transcripts.
 7. **`TUTOR_OPEN` still decides who sees it** (ADR-0028).
 

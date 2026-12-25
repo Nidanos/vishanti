@@ -4,7 +4,7 @@ import { writeIn } from "../../../shared/language.js";
 
 // What the learner's AI writes for a video course (ADR-0027), and the prompts. Pure: no LLM, no database.
 // The teaching rules are adapted from github.com/tstfully/youtube-to-course (MIT, (c) 2026 YouTubeTranscript.dev).
-export const GUIDED_PROMPT_VERSION = "guided-v2";
+export const GUIDED_PROMPT_VERSION = "guided-v3";
 const OPTIONS = 3;
 const PART_CHARS = 8_000; // a part, its prompt and its module fit in one minute of a free Groq key (8,000 tokens)
 
@@ -15,18 +15,24 @@ const quizQuestion = z.object({
   answer: z.number().int().min(0).max(OPTIONS - 1),
   explanation: z.string().min(4).max(800),
 });
+// Models read a video's clock as "2:55" and get it wrong as a number of seconds, so we do the sum. A time we can't
+// read is only a missing link, not a reason to reject the draft.
+const toSeconds = (clock: string | null) => {
+  const [, h = "0", m, s] = clock?.trim().match(/^(?:(\d+):)?(\d{1,3}):([0-5]\d)$/) ?? [];
+  return m === undefined ? null : Number(h) * 3600 + Number(m) * 60 + Number(s);
+};
 export const moduleDraft = z.object({
   title: z.string().min(2).max(120),
-  startSeconds: z.number().int().min(0).nullable(),
+  start: z.string().nullable(),
   bodyMd: z.string().min(150).max(8000),
-  quiz: z.array(quizQuestion).min(1).max(3),
-}) satisfies z.ZodType<GuidedModule>;
+  quiz: z.array(quizQuestion).min(2).max(3),
+}).transform(({ start, ...module }) => ({ ...module, startSeconds: toSeconds(start) })) satisfies z.ZodType<GuidedModule>;
 export const headingDraft = z.object({ title: z.string().min(2).max(120), summary: z.string().min(8).max(400) });
 export const courseDraft = headingDraft.extend({ modules: z.array(moduleDraft).min(3).max(7) });
 export type CourseDraft = z.infer<typeof courseDraft>;
 
 export const jsonSchemaOf = (schema: z.ZodType) => {
-  const { $schema: _dialect, ...json } = z.toJSONSchema(schema);
+  const { $schema: _dialect, ...json } = z.toJSONSchema(schema, { io: "input" }); // what the AI writes, before our own conversions
   return json;
 };
 
@@ -39,8 +45,8 @@ Reply with one JSON object and nothing else.`;
 
 const HEADING_RULES = "title: what the learner will learn, not the video's headline. summary: one or two sentences.";
 // The fixed shape is what makes every module, from any model, read like the same course.
-const MODULE_RULES = `- title: the module's one idea. startSeconds: the second of the video where it is explained, or null if you can't tell.
-- bodyMd: 200 to 400 words, always in this order: one short paragraph on why this matters; the idea in 2 or 3 short sections under ### headings, with lists and code blocks where they help; one worked example from the video; last, a ### heading for one thing to try now.
+const MODULE_RULES = `- title: the module's one idea. start: the time on the video's clock where it is explained, as m:ss or h:mm:ss (like "2:55"), or null if you can't tell.
+- bodyMd: 200 to 400 words, always in this order: one short paragraph on why this matters; the idea in 2 or 3 short sections under ### headings, with lists where they help and any code in a code block, one statement per line, never inside a sentence; one worked example from the video; last, a ### heading for one thing to try now.
 - quiz: 2 questions that ask the learner to apply the idea to a situation, not to recall a detail. ${OPTIONS} options: one clearly correct, two tempting mistakes. answer is the correct option's index, from 0; vary its position. explanation says why.`;
 
 const prompt = (parts: string[], schema: z.ZodType, previousFailure?: string) =>

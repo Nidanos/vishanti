@@ -1,6 +1,6 @@
 # ADR-0027: A YouTube video becomes a guided course
 
-- **Status:** Accepted, built 23 Dec 2026. Not yet run with a real Gemini key
+- **Status:** Accepted, built 23 Dec 2026. Run on the live site with a real Gemini key on 25 Dec: the AI got times wrong when asked for seconds, so it now gives the video's clock time (m:ss) and the server converts it
 - **Date:** 23 Dec 2026
 - **Decided by:** Ashwani Kumar Puri (turn a YouTube learning video into a course, as a screen a learner uses)
 - **Links:** ADR-0004 (evidence), ADR-0018 (data rights), ADR-0025 (the learner's own AI key), ADR-0028 (the tutor)
