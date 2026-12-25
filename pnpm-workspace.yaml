@@ -1,0 +1,18 @@
+packages:
+  - apps/*
+  - packages/*
+
+ignoredBuiltDependencies:
+  - esbuild
+  - msgpackr-extract
+
+# Patched versions for advisories in packages our dependencies pull in, 25 Dec 2026.
+# Drop each once the parent named beside it depends on it.
+overrides:
+  body-parser: 2.4.0 # express
+  qs: 6.17.1 # express
+  cross-spawn: 7.1.2 # argon2 > cross-env
+  dompurify: 3.5.2 # monaco-editor, mermaid
+  semver: 7.8.6 # bullmq, sharp
+  vite: 8.4.6 # vitest
+  "@esbuild-kit/core-utils>esbuild": 0.25.12 # drizzle-kit

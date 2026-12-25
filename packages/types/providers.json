@@ -1,0 +1,16 @@
+{
+  "updated": "25 December 2026",
+  "providers": [
+    { "provider": "Supabase (India region)", "purpose": "Storing our database", "data": "All of this data" },
+    { "provider": "Render (Singapore)", "purpose": "Running our servers", "data": "All of this data, while our servers process it" },
+    { "provider": "Google Drive", "purpose": "Keeping our nightly backups", "data": "All of this data, encrypted with a key only we hold, so Google can't read it" },
+    { "provider": "Vercel", "purpose": "Serving the website", "data": "Your requests and IP address, no database access" },
+    { "provider": "E2B", "purpose": "Running your code in an isolated sandbox", "data": "Your submitted code and the exercise's tests, no name or email" },
+    {
+      "provider": "The AI provider you connect with your own key (Groq, Google Gemini, OpenAI or OpenRouter), optional",
+      "purpose": "Writing live hints, lesson notes, video courses and tutor sessions, under your own account's terms with them",
+      "data": "Your code and the exercise context for hints; your scores and recent results for lesson notes; the video's link or the transcript you paste for a video course; your goal, answers and earlier ideas for the tutor; no name or email unless you write them"
+    },
+    { "provider": "Brevo", "purpose": "Sending account emails", "data": "Your email address and the email itself" }
+  ]
+}
